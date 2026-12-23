@@ -1,2 +1,2 @@
-image: pizzaro/catalog-service:6a7a25fa6dac
+image: ghcr.io/pizzaro-org/catalog-service:sha-47a9e0dd57f73ac8081f2f95ccc722b78963fe7e
 secretName: app-catalog-service
