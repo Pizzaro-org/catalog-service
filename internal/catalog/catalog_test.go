@@ -1,4 +1,4 @@
-package main
+package catalog
 
 import (
 	"context"
@@ -43,7 +43,7 @@ func catalogTestDB(t *testing.T) *sql.DB {
 	cfg.RuntimeParams["search_path"] = schema
 	db := stdlib.OpenDB(*cfg)
 	t.Cleanup(func() { db.Close() })
-	ddl, err := os.ReadFile("schema.sql")
+	ddl, err := os.ReadFile("../../migrations/001_init.sql")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +67,7 @@ func TestCatalogRead(t *testing.T) {
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	registerCatalog(mux, db)
+	Register(mux, db)
 	get := func(path string, status int) []byte {
 		t.Helper()
 		rec := httptest.NewRecorder()
@@ -115,7 +115,7 @@ func TestCatalogRead(t *testing.T) {
 
 func TestCatalogReadMethods(t *testing.T) {
 	mux := http.NewServeMux()
-	registerCatalog(mux, nil)
+	Register(mux, nil)
 	for _, path := range []string{"/api/menu-section", "/api/menu-section/1", "/api/menu-product", "/api/menu-product/1"} {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodOptions, path, nil))

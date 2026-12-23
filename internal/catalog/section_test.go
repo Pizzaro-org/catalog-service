@@ -1,4 +1,4 @@
-package main
+package catalog
 
 import (
 	"encoding/json"
@@ -12,7 +12,7 @@ import (
 func TestSectionWrites(t *testing.T) {
 	db := catalogTestDB(t)
 	mux := http.NewServeMux()
-	registerCatalog(mux, db)
+	Register(mux, db)
 	request := func(method, path, body string, status int) []byte {
 		t.Helper()
 		rec := httptest.NewRecorder()

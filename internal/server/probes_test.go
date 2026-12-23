@@ -1,4 +1,4 @@
-package main
+package server
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 
 func TestHealth(t *testing.T) {
 	recorder := httptest.NewRecorder()
-	newHandler(nil).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/health", nil))
+	probesHandler(nil).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/health", nil))
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", recorder.Code)
 	}
@@ -30,7 +30,7 @@ func TestHealth(t *testing.T) {
 
 func TestHealthRejectsPost(t *testing.T) {
 	recorder := httptest.NewRecorder()
-	newHandler(nil).ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/health", nil))
+	probesHandler(nil).ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/health", nil))
 	if recorder.Code != http.StatusMethodNotAllowed {
 		t.Fatalf("status = %d, want 405", recorder.Code)
 	}
@@ -41,7 +41,7 @@ func TestHealthRejectsPost(t *testing.T) {
 
 func TestUnknownRoute(t *testing.T) {
 	recorder := httptest.NewRecorder()
-	newHandler(nil).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/unknown", nil))
+	probesHandler(nil).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/unknown", nil))
 	if recorder.Code != http.StatusNotFound {
 		t.Fatalf("status = %d, want 404", recorder.Code)
 	}
@@ -69,7 +69,7 @@ func TestReady(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			db := &stubPinger{err: tc.err}
 			recorder := httptest.NewRecorder()
-			newHandler(db).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/ready", nil))
+			probesHandler(db).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/ready", nil))
 			if recorder.Code != tc.status || !db.hasDeadline {
 				t.Fatalf("status = %d, deadline = %v", recorder.Code, db.hasDeadline)
 			}
@@ -82,7 +82,7 @@ func TestReady(t *testing.T) {
 
 func TestReadyRejectsPost(t *testing.T) {
 	recorder := httptest.NewRecorder()
-	newHandler(nil).ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/ready", nil))
+	probesHandler(nil).ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/ready", nil))
 	if recorder.Code != http.StatusMethodNotAllowed {
 		t.Fatalf("status = %d, want 405", recorder.Code)
 	}
@@ -90,7 +90,7 @@ func TestReadyRejectsPost(t *testing.T) {
 
 func TestHealthIndependentOfDatabase(t *testing.T) {
 	recorder := httptest.NewRecorder()
-	newHandler(&stubPinger{err: errors.New("offline")}).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/health", nil))
+	probesHandler(&stubPinger{err: errors.New("offline")}).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/health", nil))
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", recorder.Code)
 	}

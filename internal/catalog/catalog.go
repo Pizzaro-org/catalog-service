@@ -1,4 +1,4 @@
-package main
+package catalog
 
 import (
 	"database/sql"
@@ -77,7 +77,7 @@ func catalogID(w http.ResponseWriter, r *http.Request, prefix string) (int, bool
 	return id, true
 }
 
-func registerCatalog(mux *http.ServeMux, db *sql.DB) {
+func Register(mux *http.ServeMux, db *sql.DB) {
 	registerSectionWrites(mux, db)
 	registerProductWrites(mux, db)
 	mux.HandleFunc("GET /api/menu-section", func(w http.ResponseWriter, r *http.Request) {
