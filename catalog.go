@@ -79,6 +79,7 @@ func catalogID(w http.ResponseWriter, r *http.Request, prefix string) (int, bool
 
 func registerCatalog(mux *http.ServeMux, db *sql.DB) {
 	registerSectionWrites(mux, db)
+	registerProductWrites(mux, db)
 	mux.HandleFunc("GET /api/menu-section", func(w http.ResponseWriter, r *http.Request) {
 		sections := []catalogSection{}
 		rows, err := db.QueryContext(r.Context(), "SELECT "+sectionColumns+` FROM menu_sections ORDER BY "order" ASC, id ASC`)
