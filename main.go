@@ -2,11 +2,13 @@ package main
 
 import (
 	"context"
+	"crypto/subtle"
 	"database/sql"
 	"encoding/json"
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -56,13 +58,34 @@ func main() {
 	}
 	defer db.Close()
 
+	token := os.Getenv("SERVICE_TOKEN")
+	if token == "" {
+		log.Fatal("SERVICE_TOKEN is required")
+	}
+	api := http.NewServeMux()
+	registerCatalog(api, db)
 	server := &http.Server{
 		Addr:              ":8080",
-		Handler:           newHandler(db),
+		Handler:           securedAPI(newHandler(db), api, token),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
 	log.Fatal(server.ListenAndServe())
+}
+
+func securedAPI(probes, api http.Handler, token string) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.HasPrefix(r.URL.Path, "/api/") {
+			probes.ServeHTTP(w, r)
+			return
+		}
+		if token == "" || subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+token)) != 1 {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
+		api.ServeHTTP(w, r)
+	})
 }
