@@ -78,10 +78,8 @@ func catalogID(w http.ResponseWriter, r *http.Request, prefix string) (int, bool
 }
 
 func registerCatalog(mux *http.ServeMux, db *sql.DB) {
-	mux.HandleFunc("/api/menu-section", func(w http.ResponseWriter, r *http.Request) {
-		if !catalogGet(w, r) {
-			return
-		}
+	registerSectionWrites(mux, db)
+	mux.HandleFunc("GET /api/menu-section", func(w http.ResponseWriter, r *http.Request) {
 		sections := []catalogSection{}
 		rows, err := db.QueryContext(r.Context(), "SELECT "+sectionColumns+` FROM menu_sections ORDER BY "order" ASC, id ASC`)
 		if err != nil {
@@ -119,10 +117,7 @@ func registerCatalog(mux *http.ServeMux, db *sql.DB) {
 		}
 		catalogJSON(w, 200, sections)
 	})
-	mux.HandleFunc("/api/menu-section/", func(w http.ResponseWriter, r *http.Request) {
-		if !catalogGet(w, r) {
-			return
-		}
+	mux.HandleFunc("GET /api/menu-section/", func(w http.ResponseWriter, r *http.Request) {
 		id, ok := catalogID(w, r, "/api/menu-section/")
 		if !ok {
 			return
@@ -143,10 +138,7 @@ func registerCatalog(mux *http.ServeMux, db *sql.DB) {
 		}
 		catalogJSON(w, 200, s)
 	})
-	mux.HandleFunc("/api/menu-product", func(w http.ResponseWriter, r *http.Request) {
-		if !catalogGet(w, r) {
-			return
-		}
+	mux.HandleFunc("GET /api/menu-product", func(w http.ResponseWriter, r *http.Request) {
 		products, err := listCatalogProducts(r, db, nil)
 		if err != nil {
 			catalogError(w, 500, "Failed to fetch products")
@@ -154,10 +146,7 @@ func registerCatalog(mux *http.ServeMux, db *sql.DB) {
 		}
 		catalogJSON(w, 200, products)
 	})
-	mux.HandleFunc("/api/menu-product/", func(w http.ResponseWriter, r *http.Request) {
-		if !catalogGet(w, r) {
-			return
-		}
+	mux.HandleFunc("GET /api/menu-product/", func(w http.ResponseWriter, r *http.Request) {
 		id, ok := catalogID(w, r, "/api/menu-product/")
 		if !ok {
 			return
