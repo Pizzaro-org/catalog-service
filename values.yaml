@@ -1,0 +1,2 @@
+image: pizzaro/catalog-service:6a7a25fa6dac
+secretName: app-catalog-service
